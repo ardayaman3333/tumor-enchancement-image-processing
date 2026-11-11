@@ -2,7 +2,7 @@
 
 enhance(img, method, **params) -> img, with methods
     'tophat'             se_radius           img + white_tophat - black_tophat, clipped to [0, 1]
-    'multiscale_tophat'  radii (list)        img + max_r(white_tophat_r) - max_r(black_tophat_r)
+    'multiscale_tophat'  radii (list)        img + mean_r(white_tophat_r) - mean_r(black_tophat_r)
     'gradient'           se_radius, alpha    img + alpha * (dilation - erosion)
 segment(img, method='otsu', **params) -> bool mask   ('otsu', 'adaptive': block_size, offset)
 clean_mask(mask, open_radius=2, close_radius=3, min_area=50) -> bool mask
@@ -52,10 +52,17 @@ def tophat(img, se_radius=9):
 
 
 def multiscale_tophat(img, radii=(3, 7, 11)):
-    """Top-hat enhancement over several scales; the strongest response at each pixel is used."""
+    """Top-hat enhancement averaged over several scales.
+
+    img + mean_r(white_tophat_r) - mean_r(black_tophat_r). A structure that is smaller than
+    every structuring element is enhanced fully, larger structures in proportion to the number
+    of scales that still contain them. (Taking the maximum over the scales instead would give
+    the same image as the largest radius alone, because the top-hat response does not decrease
+    when a disk grows.)
+    """
     radii = list(radii)
-    wth = np.max([white_tophat(img, r) for r in radii], axis=0)
-    bth = np.max([black_tophat(img, r) for r in radii], axis=0)
+    wth = np.mean([white_tophat(img, r) for r in radii], axis=0)
+    bth = np.mean([black_tophat(img, r) for r in radii], axis=0)
     return img + wth - bth
 
 

@@ -1,0 +1,54 @@
+{
+  "selection_metric": "mean roi_dice (Otsu inside the GT box + 20 px) on the val split",
+  "n_val_slices": 449,
+  "methods": {
+    "none+otsu": {
+      "params": {},
+      "val_roi_dice": 0.5467958152528346
+    },
+    "none+adaptive": {
+      "params": {
+        "block_size": 101,
+        "offset": 0.0
+      },
+      "val_roi_dice": 0.565908861270986
+    },
+    "tophat": {
+      "params": {
+        "se_radius": 25
+      },
+      "val_roi_dice": 0.5091600609703404
+    },
+    "multiscale_tophat": {
+      "params": {
+        "radii": [
+          5,
+          15,
+          25
+        ]
+      },
+      "val_roi_dice": 0.498875064603649
+    },
+    "gradient": {
+      "params": {
+        "alpha": 0.2,
+        "se_radius": 5
+      },
+      "val_roi_dice": 0.5395128334120257
+    }
+  },
+  "baseline_val_roi_dice": 0.5467958152528346,
+  "best_method": "gradient",
+  "best_params": {
+    "alpha": 0.2,
+    "se_radius": 5
+  },
+  "segmentation": {
+    "method": "otsu",
+    "params": {}
+  },
+  "adaptive_params": {
+    "block_size": 101,
+    "offset": 0.0
+  }
+}

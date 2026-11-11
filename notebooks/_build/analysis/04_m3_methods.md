@@ -3,7 +3,7 @@
 **Enhancement methods.** `enhance(img, method, **params)`, all with disk-shaped structuring elements:
 
 - **Top-hat** (`se_radius`): the white top-hat (image minus its opening) keeps bright structures smaller than the structuring element, the black top-hat (closing minus image) keeps dark ones. The enhanced image is `img + white_tophat − black_tophat`, clipped to [0, 1]: small bright details get brighter and small dark details darker (Hassanpour et al. 2015).
-- **Multi-scale top-hat** (`radii`): the same with several radii; at each pixel the strongest white and black response over the scales is used.
+- **Multi-scale top-hat** (`radii`): the white and black top-hats are computed for several radii and averaged, so small structures are enhanced fully and larger ones in proportion to the number of scales that contain them. (We first used the maximum over the scales; that gives the same image as the largest radius alone, so we replaced it by the mean.)
 - **Morphological gradient** (`se_radius`, `alpha`): dilation minus erosion is large on edges; it is added to the image with weight `alpha`, which brightens boundaries.
 
 **Segmentation.** `segment(img, 'otsu')` uses the global threshold that maximises the between-class variance (Otsu 1979); `segment(img, 'adaptive', block_size, offset)` compares each pixel with a Gaussian-weighted local mean. Bright pixels are foreground. `clean_mask` applies an opening (radius 2), a closing (radius 3) and removes components smaller than 50 pixels.

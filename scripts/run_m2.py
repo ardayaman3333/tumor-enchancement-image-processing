@@ -132,7 +132,7 @@ def fig_grid(best: dict):
     examples = C.example_ids()
     recs = C.records_by_id(examples.values())
     cols = [BASELINE] + list(m2.METHODS)
-    fig, axes = plt.subplots(3, len(cols), figsize=(2.05 * len(cols), 6.9))
+    fig, axes = plt.subplots(3, len(cols), figsize=(2.05 * len(cols), 7.9))
     for r, (name, sid) in enumerate(examples.items()):
         rec = recs[sid]
         for c, col in enumerate(cols):
@@ -142,7 +142,7 @@ def fig_grid(best: dict):
         axes[r, 0].set_ylabel(f"{name}\n(slice {sid})", fontsize=9)
     fig.suptitle("Module 2: original and every contrast method with tuned parameters (GT contour in cyan)",
                  fontsize=10)
-    fig.tight_layout()
+    fig.tight_layout(h_pad=1.6)
     return C.save_fig(fig, "m2_grid.png")
 
 
@@ -178,6 +178,31 @@ def failure_table(best: dict) -> pd.DataFrame:
     out = gain.reset_index().merge(df[df["method"] == BASELINE][["id", "label", "cnr"]], on="id")
     out = out.rename(columns={"cnr": "cnr_original"})
     out["tumor_type"] = out["label"].map(data.LABEL_NAMES)
+    return out
+
+
+def gain_summary() -> pd.DataFrame:
+    """CNR change per method, split by tumor polarity (results/m2_gain_summary.csv).
+
+    'bright' = test slices whose tumor is brighter than its ring in the original image
+    (results/dataset_stats_per_slice.csv), 'dark' = the others. For each method: share of slices
+    whose CNR improves over the unprocessed image and the mean CNR change, overall and per group.
+    """
+    df = pd.read_csv(C.RESULTS / "m2_test_per_slice.csv", dtype={"id": str})
+    wide = df.pivot(index="id", columns="method", values="cnr")
+    stats = pd.read_csv(C.RESULTS / "dataset_stats_per_slice.csv", dtype={"id": str}).set_index("id")
+    bright = stats["tumor_brighter_than_ring"].reindex(wide.index).astype(bool)
+    rows = []
+    for method in m2.METHODS:
+        gain = wide[method] - wide[BASELINE]
+        rows.append({"method": method, "n_bright": int(bright.sum()), "n_dark": int((~bright).sum()),
+                     "share_cnr_improved": float((gain > 0).mean()), "mean_cnr_gain": float(gain.mean()),
+                     "share_cnr_improved_bright": float((gain[bright] > 0).mean()),
+                     "mean_cnr_gain_bright": float(gain[bright].mean()),
+                     "share_cnr_improved_dark": float((gain[~bright] > 0).mean()),
+                     "mean_cnr_gain_dark": float(gain[~bright].mean())})
+    out = pd.DataFrame(rows)
+    out.to_csv(C.RESULTS / "m2_gain_summary.csv", index=False)
     return out
 
 
@@ -240,6 +265,7 @@ def fig_bars():
 def make_figures():
     C.setup_style()
     best = C.load_json(C.RESULTS / "best_params_m2.json")
+    gain_summary()
     return [fig_grid(best), fig_histograms(best), fig_failures(best), fig_bars()]
 
 

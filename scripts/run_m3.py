@@ -198,6 +198,32 @@ def failure_table(best: dict) -> pd.DataFrame:
     return out
 
 
+def gain_summary() -> pd.DataFrame:
+    """ROI Dice per variant split by tumor polarity (results/m3_gain_summary.csv).
+
+    'bright' = test slices whose tumor is brighter than its ring in the original image, 'dark' =
+    the others. Also: share of slices with a usable (>= 0.7) and a failed (< 0.1) ROI Dice, and
+    the share of slices that get better or worse than the baseline by more than 0.01.
+    """
+    df = pd.read_csv(C.RESULTS / "m3_test_per_slice.csv", dtype={"id": str})
+    wide = df.pivot(index="id", columns="method", values="roi_dice")
+    stats = pd.read_csv(C.RESULTS / "dataset_stats_per_slice.csv", dtype={"id": str}).set_index("id")
+    bright = stats["tumor_brighter_than_ring"].reindex(wide.index).astype(bool)
+    rows = []
+    for variant in VARIANTS:
+        gain = wide[variant] - wide[BASELINE]
+        rows.append({"method": variant, "n_bright": int(bright.sum()), "n_dark": int((~bright).sum()),
+                     "roi_dice_bright": float(wide.loc[bright, variant].mean()),
+                     "roi_dice_dark": float(wide.loc[~bright, variant].mean()),
+                     "share_dice_ge_0.7": float((wide[variant] >= 0.7).mean()),
+                     "share_dice_lt_0.1": float((wide[variant] < 0.1).mean()),
+                     "share_better_than_baseline": float((gain > 0.01).mean()),
+                     "share_worse_than_baseline": float((gain < -0.01).mean())})
+    out = pd.DataFrame(rows)
+    out.to_csv(C.RESULTS / "m3_gain_summary.csv", index=False)
+    return out
+
+
 def fig_failures(best: dict):
     import matplotlib.pyplot as plt
     method = best["best_method"]
@@ -264,6 +290,7 @@ def fig_bars():
 def make_figures():
     C.setup_style()
     best = C.load_json(C.RESULTS / "best_params_m3.json")
+    gain_summary()
     return [fig_grid(best), fig_failures(best), fig_bars()]
 
 

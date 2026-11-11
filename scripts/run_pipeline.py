@@ -173,6 +173,25 @@ def failure_table() -> pd.DataFrame:
     return out
 
 
+def gain_summary() -> pd.DataFrame:
+    """ROI Dice per configuration split by tumor polarity (results/pipeline_gain_summary.csv)."""
+    df = pd.read_csv(C.RESULTS / "pipeline_test_per_slice.csv", dtype={"id": str})
+    stats = pd.read_csv(C.RESULTS / "dataset_stats_per_slice.csv", dtype={"id": str}).set_index("id")
+    rows = []
+    for which in INPUTS:
+        wide = df[df["input"] == which].pivot(index="id", columns="config", values="roi_dice")
+        bright = stats["tumor_brighter_than_ring"].reindex(wide.index).astype(bool)
+        for name in CONFIGS:
+            rows.append({"input": which, "config": name,
+                         "roi_dice_bright": float(wide.loc[bright, name].mean()),
+                         "roi_dice_dark": float(wide.loc[~bright, name].mean()),
+                         "share_dice_ge_0.7": float((wide[name] >= 0.7).mean()),
+                         "share_dice_lt_0.1": float((wide[name] < 0.1).mean())})
+    out = pd.DataFrame(rows)
+    out.to_csv(C.RESULTS / "pipeline_gain_summary.csv", index=False)
+    return out
+
+
 def fig_failures():
     import matplotlib.pyplot as plt
     cfg = pipeline.load_best_params(C.RESULTS)
@@ -190,6 +209,7 @@ def fig_failures():
 
 def make_figures():
     C.setup_style()
+    gain_summary()
     return [fig_ablation(), fig_stages(), fig_failures()]
 
 

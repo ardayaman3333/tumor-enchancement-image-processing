@@ -1,0 +1,34 @@
+{
+  "m1": {
+    "on": true,
+    "method": "bilateral",
+    "params": {
+      "sigma_color": 0.2,
+      "sigma_space": 1.5
+    }
+  },
+  "m2": {
+    "on": true,
+    "method": "gamma",
+    "params": {
+      "gamma": 1.5
+    }
+  },
+  "m3": {
+    "on": true,
+    "method": "gradient",
+    "params": {
+      "alpha": 0.2,
+      "se_radius": 5
+    }
+  },
+  "segment": {
+    "method": "otsu",
+    "params": {}
+  },
+  "clean": {
+    "open_radius": 2,
+    "close_radius": 3,
+    "min_area": 50
+  }
+}

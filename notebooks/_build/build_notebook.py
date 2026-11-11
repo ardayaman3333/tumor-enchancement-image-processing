@@ -121,6 +121,13 @@ if HAVE_DATA:                                             # the split must be pa
     print("no patient id appears in two splits")
 ''')
 code('''
+print("Tumor size, black background and tumor polarity per split and tumor type (results/dataset_stats.csv)")
+if HAVE_DATA and RERUN_EXPENSIVE:
+    make_data_overview.dataset_stats()
+show_table(pd.read_csv(RESULTS / "dataset_stats.csv"))
+''')
+md(text("01_stats_note"))
+code('''
 if HAVE_DATA:
     make_data_overview.fig_overview()
 show_png("data_overview.png")
@@ -172,6 +179,8 @@ if HAVE_DATA:
 for name in ("m1_grid.png", "m1_bars.png", "m1_failures.png"):
     show_png(name)
 show_table(pd.read_csv(RESULTS / "m1_failure_cases.csv"))
+print("How often each method helps, and what drives the PSNR gain (results/m1_gain_summary.csv)")
+show_table(pd.read_csv(RESULTS / "m1_gain_summary.csv"))
 ''')
 md(text("02_m1_analysis"))
 
@@ -214,6 +223,8 @@ if HAVE_DATA:
 for name in ("m2_grid.png", "m2_histograms.png", "m2_bars.png", "m2_failures.png"):
     show_png(name)
 show_table(pd.read_csv(RESULTS / "m2_failure_cases.csv"))
+print("CNR change split by tumor polarity: bright = tumor brighter than its ring (results/m2_gain_summary.csv)")
+show_table(pd.read_csv(RESULTS / "m2_gain_summary.csv"))
 ''')
 md(text("03_m2_analysis"))
 
@@ -254,6 +265,8 @@ if HAVE_DATA:
 for name in ("m3_grid.png", "m3_bars.png", "m3_failures.png"):
     show_png(name)
 show_table(pd.read_csv(RESULTS / "m3_failure_cases.csv"))
+print("ROI Dice split by tumor polarity, usable and failed masks (results/m3_gain_summary.csv)")
+show_table(pd.read_csv(RESULTS / "m3_gain_summary.csv"))
 ''')
 md(text("04_m3_analysis"))
 
@@ -293,6 +306,8 @@ if HAVE_DATA:
 for name in ("pipeline_ablation.png", "pipeline_stages.png", "pipeline_failures.png"):
     show_png(name)
 show_table(pd.read_csv(RESULTS / "pipeline_failure_cases.csv"))
+print("ROI Dice split by tumor polarity, usable and failed masks (results/pipeline_gain_summary.csv)")
+show_table(pd.read_csv(RESULTS / "pipeline_gain_summary.csv"))
 ''')
 md(text("05_pipeline_analysis"))
 
@@ -355,6 +370,7 @@ for name in ("panel_example_1.png", "panel_example_2.png", "panel_example_3.png"
 md("## 8 Conclusions")
 code(text("08_conclusions_code"))
 md(text("08_conclusions"))
+md(text("08_static_tail"))
 
 nb.cells = cells
 out = REPO / "notebooks" / "main.ipynb"

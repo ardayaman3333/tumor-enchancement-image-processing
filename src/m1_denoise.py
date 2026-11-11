@@ -68,22 +68,19 @@ def perona_malik(img, n_iter=10, kappa=0.05, gamma=0.25):
     if gamma > 0.25:
         raise ValueError("gamma must be <= 0.25 for a stable 4-neighbour scheme")
     u = np.asarray(img, dtype=np.float32).copy()
-    k2 = np.float32(kappa) ** 2
+    inv_k2 = np.float32(1.0 / float(kappa) ** 2)
+    step = np.float32(gamma)
     for _ in range(int(n_iter)):
-        dn = np.zeros_like(u)
-        ds = np.zeros_like(u)
-        de = np.zeros_like(u)
-        dw = np.zeros_like(u)
-        dn[1:, :] = u[:-1, :] - u[1:, :]
-        ds[:-1, :] = u[1:, :] - u[:-1, :]
-        de[:, :-1] = u[:, 1:] - u[:, :-1]
-        dw[:, 1:] = u[:, :-1] - u[:, 1:]
-        u += np.float32(gamma) * (
-            np.exp(-(dn * dn) / k2) * dn
-            + np.exp(-(ds * ds) / k2) * ds
-            + np.exp(-(de * de) / k2) * de
-            + np.exp(-(dw * dw) / k2) * dw
-        )
+        # The flux between two neighbours is antisymmetric (what one pixel gains the other
+        # loses), so only the south and east differences are needed: north = -south shifted.
+        ds = u[1:, :] - u[:-1, :]
+        de = u[:, 1:] - u[:, :-1]
+        fs = step * np.exp(-(ds * ds) * inv_k2) * ds
+        fe = step * np.exp(-(de * de) * inv_k2) * de
+        u[:-1, :] += fs
+        u[1:, :] -= fs
+        u[:, :-1] += fe
+        u[:, 1:] -= fe
     return u
 
 

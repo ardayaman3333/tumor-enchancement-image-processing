@@ -1,0 +1,7 @@
+id,psnr_gain,label,tumor_type,case
+1225,8.645082175466584,3,pituitary,best
+1223,8.45236994289268,3,pituitary,best
+1222,8.450696041938855,3,pituitary,best
+2206,5.483367805885884,2,glioma,worst
+2207,5.709479218685871,2,glioma,worst
+2208,5.716907684715039,2,glioma,worst

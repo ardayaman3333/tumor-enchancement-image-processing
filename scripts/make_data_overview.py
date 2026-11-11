@@ -19,6 +19,38 @@ def split_table() -> pd.DataFrame:
     return table
 
 
+def dataset_stats() -> pd.DataFrame:
+    """Tumor size, background share and tumor polarity per split and tumor type.
+
+    Writes results/dataset_stats.csv (summary) and results/dataset_stats_per_slice.csv.
+    tumor_brighter_than_ring_share: share of slices whose mean tumor intensity is above the mean
+    of the background ring B (a bright-foreground threshold can only work on those).
+    """
+    rows = []
+    for name, ids in data.load_split().items():
+        for r in data.load_dataset(ids=ids):
+            img, mask = r["image"], r["mask"]
+            ring = M.ring_mask(mask, img)
+            rows.append({"split": name, "id": r["id"], "tumor_type": data.LABEL_NAMES[r["label"]],
+                         "tumor_px": int(mask.sum()), "tumor_fraction": float(mask.mean()),
+                         "background_fraction": float((img == 0).mean()),
+                         "tumor_mean": float(img[mask].mean()),
+                         "ring_mean": float(img[ring].mean()) if ring.any() else np.nan})
+    df = pd.DataFrame(rows)
+    df["tumor_brighter_than_ring"] = df["tumor_mean"] > df["ring_mean"]
+    df.to_csv(C.RESULTS / "dataset_stats_per_slice.csv", index=False)
+    agg = dict(n=("id", "size"), tumor_fraction_mean=("tumor_fraction", "mean"),
+               tumor_px_median=("tumor_px", "median"),
+               background_fraction_median=("background_fraction", "median"),
+               tumor_brighter_than_ring_share=("tumor_brighter_than_ring", "mean"))
+    overall = df.groupby("split", sort=False).agg(**agg).reset_index()
+    overall.insert(1, "tumor_type", "all")
+    per_type = df.groupby(["split", "tumor_type"], sort=False).agg(**agg).reset_index()
+    out = pd.concat([overall, per_type], ignore_index=True)
+    out.to_csv(C.RESULTS / "dataset_stats.csv", index=False)
+    return out
+
+
 def fig_overview():
     import matplotlib.pyplot as plt
     C.setup_style()
@@ -52,4 +84,5 @@ def fig_overview():
 
 if __name__ == "__main__":
     print(split_table().to_string(index=False))
+    print(dataset_stats().round(4).to_string(index=False))
     print("wrote", fig_overview())

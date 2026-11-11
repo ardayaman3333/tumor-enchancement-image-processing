@@ -5,6 +5,8 @@ Usage: python -m scripts.run_m2 [tune] [evaluate] [figures]     (no argument = a
 Outputs in results/:
     m2_val_grid.csv, best_params_m2.json
     m2_test_per_slice.csv, m2_test_metrics.csv, m2_wilcoxon.csv, m2_runtime.csv
+    (roi_dice_otsu: Dice of a plain Otsu threshold inside the GT box + 20 px, a secondary,
+    segmentation-based view of the same methods, comparable to Saifullah et al. 2024)
     m2_grid.png, m2_histograms.png, m2_failures.png, m2_bars.png
 """
 from __future__ import annotations
@@ -14,12 +16,14 @@ from functools import partial
 
 import numpy as np
 import pandas as pd
+from skimage.filters import threshold_otsu
 
 from scripts import common as C
 from src import data, m2_contrast as m2, metrics as M
 
 BASELINE = "original"
-METRICS = ["cnr", "tumor_contrast", "boundary_sharpness", "ssim_vs_original", "ring_std", "ring_std_raw"]
+METRICS = ["cnr", "tumor_contrast", "boundary_sharpness", "ssim_vs_original", "ring_std", "ring_std_raw",
+           "roi_dice_otsu"]
 COLORS = {BASELINE: C.BASELINE_COLOR, **{m: C.PALETTE[k] for k, m in enumerate(m2.METHODS)}}
 
 
@@ -66,9 +70,17 @@ def tune(n_slices: int | None = None, workers: int | None = None) -> dict:
 
 
 # --------------------------------------------------------------------------- evaluation (test)
+def otsu_seg(x):
+    """Plain Otsu threshold (bright = foreground), used for the segmentation-based comparison."""
+    if float(x.max()) <= float(x.min()):
+        return np.zeros(x.shape, dtype=bool)
+    return x > threshold_otsu(x)
+
+
 def _metrics_row(out, img, mask) -> dict:
     ring = M.ring_mask(mask, img)
-    return {"cnr": M.cnr(out, mask, original=img),
+    return {"roi_dice_otsu": M.roi_dice(out, mask, otsu_seg),
+            "cnr": M.cnr(out, mask, original=img),
             "tumor_contrast": M.tumor_contrast(out, mask, original=img),
             "boundary_sharpness": M.boundary_sharpness(out, mask),
             "ssim_vs_original": M.ssim(img, out),

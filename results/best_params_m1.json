@@ -1,0 +1,51 @@
+{
+  "selection_metric": "mean PSNR over sigma {5, 10, 20} x {gaussian, rician} on the val split",
+  "n_val_slices": 150,
+  "methods": {
+    "gaussian": {
+      "params": {
+        "sigma": 0.75
+      },
+      "val_psnr": 32.72048134369939,
+      "val_ssim": 0.727437865319731
+    },
+    "median": {
+      "params": {
+        "ksize": 3
+      },
+      "val_psnr": 32.71859895146051,
+      "val_ssim": 0.7389454535079464
+    },
+    "bilateral": {
+      "params": {
+        "sigma_color": 0.2,
+        "sigma_space": 1.5
+      },
+      "val_psnr": 32.889825150176264,
+      "val_ssim": 0.7458996120050818
+    },
+    "anisotropic": {
+      "params": {
+        "gamma": 0.15,
+        "kappa": 0.12,
+        "n_iter": 5
+      },
+      "val_psnr": 32.18366507191968,
+      "val_ssim": 0.7262290364314702
+    },
+    "nlm": {
+      "params": {
+        "h": 0.05,
+        "patch_distance": 5,
+        "patch_size": 5
+      },
+      "val_psnr": 32.12804699498489,
+      "val_ssim": 0.7338337628015262
+    }
+  },
+  "best_method": "bilateral",
+  "best_params": {
+    "sigma_color": 0.2,
+    "sigma_space": 1.5
+  }
+}

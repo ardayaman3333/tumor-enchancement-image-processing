@@ -23,6 +23,9 @@ BASELINE = "noisy"
 METRICS = ["psnr", "ssim", "cnr", "boundary_sharpness"]
 COLORS = {BASELINE: C.BASELINE_COLOR, **{m: C.PALETTE[k] for k, m in enumerate(m1.METHODS)}}
 SHOW = ("gaussian", 10)  # condition used in the image figures and for runtime
+TUNE_SUBSET = 150        # random val slices (seed 42) used for the grid search; None = all val slices.
+#                          The full grid is 68 combinations x 6 noise conditions per slice, which is
+#                          too slow on all 449 val slices (SPEC allows a 150-slice subset).
 
 
 def noisy_version(rec, kind, sigma):
@@ -30,21 +33,41 @@ def noisy_version(rec, kind, sigma):
 
 
 # --------------------------------------------------------------------------- tuning (val)
+def _anisotropic_grid(noisy):
+    """Yield (params, output) for the whole anisotropic grid.
+
+    Diffusion is iterative, so the result after 10 iterations is obtained by continuing the
+    5-iteration result for 5 more steps. This gives exactly the same images as calling
+    denoise() for every n_iter separately and avoids repeating the early iterations.
+    """
+    grid = m1.PARAM_GRIDS["anisotropic"]
+    for kappa in grid["kappa"]:
+        for gamma in grid["gamma"]:
+            cur, done = noisy, 0
+            for n_iter in sorted(grid["n_iter"]):
+                cur = m1.denoise(cur, "anisotropic", n_iter=n_iter - done, kappa=kappa, gamma=gamma)
+                done = n_iter
+                yield {"n_iter": n_iter, "kappa": kappa, "gamma": gamma}, cur
+
+
 def _tune_slice(slice_id: str) -> list[dict]:
     rec = data.load_dataset(ids=[slice_id])[0]
     rows = []
     for kind, sigma in CONDITIONS:
         noisy = noisy_version(rec, kind, sigma)
         for method in m1.METHODS:
-            for params in C.grid_combos(m1.PARAM_GRIDS[method]):
-                out = m1.denoise(noisy, method, **params)
+            if method == "anisotropic":
+                candidates = _anisotropic_grid(noisy)
+            else:
+                candidates = ((p, m1.denoise(noisy, method, **p)) for p in C.grid_combos(m1.PARAM_GRIDS[method]))
+            for params, out in candidates:
                 rows.append({"id": slice_id, "kind": kind, "sigma": sigma, "method": method,
                              "params": C.params_key(params),
                              "psnr": M.psnr(rec["image"], out), "ssim": M.ssim(rec["image"], out)})
     return rows
 
 
-def tune(n_slices: int | None = None, workers: int | None = None) -> dict:
+def tune(n_slices: int | None = TUNE_SUBSET, workers: int | None = None) -> dict:
     """Grid search on the val split. Selection: mean PSNR over 3 sigma levels x 2 noise kinds."""
     ids = data.subset_ids(data.load_split()["val"], n_slices)
     print(f"[m1] tuning on {len(ids)} val slices", flush=True)
@@ -171,8 +194,44 @@ def failure_table(best: dict) -> pd.DataFrame:
     df = df[(df["kind"] == kind) & (df["sigma"] == sigma)]
     wide = df.pivot(index="id", columns="method", values="psnr")
     gain = (wide[best["best_method"]] - wide[BASELINE]).rename("psnr_gain").sort_values(ascending=False)
-    out = gain.reset_index().merge(df[df["method"] == BASELINE][["id", "label"]], on="id")
+    base = df[df["method"] == BASELINE][["id", "label", "psnr"]].rename(columns={"psnr": "psnr_noisy"})
+    out = gain.reset_index().merge(base, on="id")
     out["tumor_type"] = out["label"].map(data.LABEL_NAMES)
+    stats_path = C.RESULTS / "dataset_stats_per_slice.csv"
+    if stats_path.exists():  # share of exactly-black background pixels per slice
+        stats = pd.read_csv(stats_path, dtype={"id": str})[["id", "background_fraction"]]
+        out = out.merge(stats, on="id", how="left")
+    return out
+
+
+def gain_summary(best: dict) -> pd.DataFrame:
+    """Numbers used in the analysis text: how often each method helps and what drives the gain.
+
+    Writes results/m1_gain_summary.csv with one row per method: share of test slices whose PSNR,
+    SSIM and CNR (mean over all noise conditions) improve over the noisy input, and for the SHOW
+    condition the correlation between the PSNR gain and the black-background share of the slice.
+    """
+    kind, sigma = SHOW
+    df = pd.read_csv(C.RESULTS / "m1_test_per_slice.csv", dtype={"id": str})
+    df = df[df["method"] != "clean"]
+    pooled = df.groupby(["id", "method"])[METRICS].mean().reset_index()
+    shown = df[(df["kind"] == kind) & (df["sigma"] == sigma)].pivot(index="id", columns="method", values="psnr")
+    stats = pd.read_csv(C.RESULTS / "dataset_stats_per_slice.csv", dtype={"id": str}).set_index("id")
+    background = stats["background_fraction"].reindex(shown.index)
+    rows = []
+    for method in m1.METHODS:
+        row = {"method": method}
+        for metric in ("psnr", "ssim", "cnr"):
+            wide = pooled.pivot(index="id", columns="method", values=metric)
+            row[f"share_{metric}_improved"] = float((wide[method] > wide[BASELINE]).mean())
+        gain = shown[method] - shown[BASELINE]
+        row["psnr_gain_min"] = float(gain.min())
+        row["psnr_gain_max"] = float(gain.max())
+        row["corr_psnr_gain_vs_background"] = float(np.corrcoef(gain, background)[0, 1])
+        rows.append(row)
+    out = pd.DataFrame(rows)
+    out["corr_noisy_psnr_vs_background"] = float(np.corrcoef(shown[BASELINE], background)[0, 1])
+    out.to_csv(C.RESULTS / "m1_gain_summary.csv", index=False)
     return out
 
 
@@ -230,6 +289,7 @@ def fig_bars():
 def make_figures():
     C.setup_style()
     best = C.load_json(C.RESULTS / "best_params_m1.json")
+    gain_summary(best)
     return [fig_grid(best), fig_failures(best), fig_bars()]
 
 

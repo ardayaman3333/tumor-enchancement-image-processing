@@ -1,0 +1,55 @@
+{
+  "selection_metric": "mean CNR (tumor versus ring) on the val split",
+  "n_val_slices": 449,
+  "baseline_val_cnr": 1.8041579576520617,
+  "methods": {
+    "stretch": {
+      "params": {
+        "p_high": 99.5,
+        "p_low": 5
+      },
+      "val_cnr": 1.8041788986889795,
+      "val_tumor_contrast": 0.19314029152382722
+    },
+    "gamma": {
+      "params": {
+        "gamma": 1.5
+      },
+      "val_cnr": 1.9977529026754477,
+      "val_tumor_contrast": 0.19603442077946026
+    },
+    "he": {
+      "params": {},
+      "val_cnr": 1.529772750884791,
+      "val_tumor_contrast": 0.20603661335390766
+    },
+    "clahe": {
+      "params": {
+        "clip_limit": 1,
+        "tile_grid": 8
+      },
+      "val_cnr": 1.7644686271539192,
+      "val_tumor_contrast": 0.22814012665658326
+    },
+    "clahe_he": {
+      "params": {
+        "clip_limit": 1,
+        "tile_grid": 8
+      },
+      "val_cnr": 1.6154049048661265,
+      "val_tumor_contrast": 0.22202902640691047
+    },
+    "he_clahe": {
+      "params": {
+        "clip_limit": 4,
+        "tile_grid": 4
+      },
+      "val_cnr": 1.5794404808442841,
+      "val_tumor_contrast": 0.29244787991046906
+    }
+  },
+  "best_method": "gamma",
+  "best_params": {
+    "gamma": 1.5
+  }
+}

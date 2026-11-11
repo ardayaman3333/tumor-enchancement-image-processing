@@ -5,6 +5,7 @@ import itertools
 import json
 import os
 import sys
+import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -52,26 +53,39 @@ def load_json_str(text: str) -> dict:
 
 # --------------------------------------------------------------------------- parallel
 def default_workers() -> int:
-    return max(1, min((os.cpu_count() or 2) - 2, 24))
+    """Worker processes for the experiments; override with the TE_WORKERS environment variable."""
+    if os.environ.get("TE_WORKERS"):
+        return max(1, int(os.environ["TE_WORKERS"]))
+    return max(1, min((os.cpu_count() or 2) - 2, 20))
+
+
+def _init_worker() -> None:
+    """One thread per worker process: the processes already use every core."""
+    import cv2
+    cv2.setNumThreads(1)
 
 
 def parallel_map(fn, items, workers: int | None = None, label: str = "") -> list:
     """Map fn over items in worker processes (in order). workers=1 runs in this process."""
     items = list(items)
     workers = default_workers() if workers is None else workers
-    if workers <= 1 or len(items) <= 1:
-        out = []
-        for k, item in enumerate(items):
-            out.append(fn(item))
-            if label and (k + 1) % 50 == 0:
-                print(f"  {label}: {k + 1}/{len(items)}", flush=True)
-        return out
+    every = max(1, len(items) // 10)
+    t0 = time.perf_counter()
     out = []
-    with ProcessPoolExecutor(max_workers=workers) as pool:
-        for k, res in enumerate(pool.map(fn, items, chunksize=2)):
+    if workers <= 1 or len(items) <= 1:
+        results = map(fn, items)
+        pool = None
+    else:
+        pool = ProcessPoolExecutor(max_workers=workers, initializer=_init_worker)
+        results = pool.map(fn, items, chunksize=1)
+    try:
+        for k, res in enumerate(results):
             out.append(res)
-            if label and (k + 1) % 100 == 0:
-                print(f"  {label}: {k + 1}/{len(items)}", flush=True)
+            if label and (k + 1) % every == 0:
+                print(f"  {label}: {k + 1}/{len(items)}  ({time.perf_counter() - t0:.0f} s)", flush=True)
+    finally:
+        if pool is not None:
+            pool.shutdown()
     return out
 
 
@@ -135,6 +149,15 @@ def wilcoxon_vs_baseline(df: pd.DataFrame, metrics: list[str], baseline: str, pa
             row.update(extra or {})
             rows.append(row)
     return pd.DataFrame(rows)
+
+
+def mean_std_table(df: pd.DataFrame, metrics: list[str], keep: list[str], digits: int = 3) -> pd.DataFrame:
+    """Readable view of a summarize() table: one 'mean ± std' column per metric."""
+    out = df[keep].copy().reset_index(drop=True)
+    for m in metrics:
+        mean, std = df[f"{m}_mean"].to_numpy(), df[f"{m}_std"].to_numpy()
+        out[m] = [f"{a:.{digits}f} ± {b:.{digits}f}" if np.isfinite(a) else "n/a" for a, b in zip(mean, std)]
+    return out
 
 
 def save_json(obj, path) -> None:

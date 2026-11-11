@@ -1,0 +1,9 @@
+.venv/
+data/raw/
+data/cache/
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+results/*.pt
+results/*.npy
+*.pyc

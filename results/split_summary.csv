@@ -1,0 +1,4 @@
+split,slices,patients,meningioma,glioma,pituitary
+train,2145,164,498,1007,640
+val,449,34,108,197,144
+test,470,35,102,222,146

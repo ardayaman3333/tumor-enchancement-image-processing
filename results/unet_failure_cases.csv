@@ -1,0 +1,4 @@
+id,label,method,dice,iou,pred_area,gt_area,tumor_type,model
+2925,2,enhanced,0.0,0.0,92,923,glioma,enhanced
+2794,2,enhanced,0.0,0.0,0,1825,glioma,enhanced
+2777,2,enhanced,0.0,0.0,680,7092,glioma,enhanced

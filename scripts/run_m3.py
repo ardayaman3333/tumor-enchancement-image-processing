@@ -194,6 +194,7 @@ def failure_table(best: dict) -> pd.DataFrame:
     gain = (wide[best["best_method"]] - wide[BASELINE]).rename("roi_dice_gain").sort_values(ascending=False)
     out = gain.reset_index().merge(df[df["method"] == BASELINE][["id", "label", "roi_dice"]], on="id")
     out = out.rename(columns={"roi_dice": "roi_dice_baseline"})
+    out["roi_dice_enhanced"] = out["roi_dice_baseline"] + out["roi_dice_gain"]
     out["tumor_type"] = out["label"].map(data.LABEL_NAMES)
     return out
 

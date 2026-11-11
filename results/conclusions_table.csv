@@ -1,0 +1,11 @@
+Goal,Best method,Test result,Reference,Source (results/)
+"Remove noise, highest fidelity (PSNR)",bilateral,32.89 dB,noisy input 28.22 dB,m1_test_metrics.csv
+"Remove noise, best structure (SSIM)",bilateral,0.734,noisy input 0.513,m1_test_metrics.csv
+"Remove noise, fastest",median,0.8 ms/slice,PSNR 32.73 dB,m1_test_metrics.csv
+Raise tumor CNR,gamma,1.595,unprocessed 1.445,m2_test_metrics.csv
+Raise tumor-to-ring contrast,he_clahe,0.269,unprocessed 0.172,m2_test_metrics.csv
+Sharpen the tumor boundary (contrast methods),he_clahe,0.658,unprocessed 0.418,m2_test_metrics.csv
+Separate the tumor inside a given box (ROI Dice),none+adaptive,0.545,Otsu on the original 0.514,m3_test_metrics.csv
+Sharpen the tumor boundary (morphology),tophat,0.673,unprocessed 0.418,m3_test_metrics.csv
+Best classical configuration for ROI Dice,+M1,0.527,raw 0.514,pipeline_test_metrics.csv
+Find and segment the tumor without a box,"U-Net (raw or M1+M2 input, difference not significant, p = 0.26)",Dice 0.717 / 0.718,best classical whole-slice Dice 0.073,unet_test_metrics.csv

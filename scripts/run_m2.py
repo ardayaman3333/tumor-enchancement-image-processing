@@ -177,6 +177,7 @@ def failure_table(best: dict) -> pd.DataFrame:
     gain = (wide[best["best_method"]] - wide[BASELINE]).rename("cnr_gain").dropna().sort_values(ascending=False)
     out = gain.reset_index().merge(df[df["method"] == BASELINE][["id", "label", "cnr"]], on="id")
     out = out.rename(columns={"cnr": "cnr_original"})
+    out["cnr_processed"] = out["cnr_original"] + out["cnr_gain"]
     out["tumor_type"] = out["label"].map(data.LABEL_NAMES)
     return out
 

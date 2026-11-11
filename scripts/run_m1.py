@@ -235,6 +235,29 @@ def gain_summary(best: dict) -> pd.DataFrame:
     return out
 
 
+def per_sigma_summary() -> pd.DataFrame:
+    """What one global setting costs each method (VAL split, results/m1_per_sigma_best.csv).
+
+    For every method and noise condition: the best PSNR any grid setting reaches on that condition
+    alone, the PSNR of the selected compromise setting, and the difference. These are val numbers
+    from m1_val_grid.csv and are used only to explain the ranking, not as test results.
+    """
+    grid = pd.read_csv(C.RESULTS / "m1_val_grid.csv")
+    rows = []
+    for method, sub in grid.groupby("method", sort=False):
+        chosen = sub.loc[sub["psnr_mean"].idxmax()]
+        for kind, sigma in CONDITIONS:
+            col = f"psnr_{kind}_{sigma}"
+            top = sub.loc[sub[col].idxmax()]
+            rows.append({"method": method, "kind": kind, "sigma": sigma, "best_params_for_condition": top["params"],
+                         "val_psnr_best_for_condition": float(top[col]),
+                         "val_psnr_selected_setting": float(chosen[col]),
+                         "loss_from_one_setting": float(top[col] - chosen[col])})
+    out = pd.DataFrame(rows)
+    out.to_csv(C.RESULTS / "m1_per_sigma_best.csv", index=False)
+    return out
+
+
 def fig_failures(best: dict):
     import matplotlib.pyplot as plt
     kind, sigma = SHOW
@@ -290,6 +313,7 @@ def make_figures():
     C.setup_style()
     best = C.load_json(C.RESULTS / "best_params_m1.json")
     gain_summary(best)
+    per_sigma_summary()
     return [fig_grid(best), fig_failures(best), fig_bars()]
 
 

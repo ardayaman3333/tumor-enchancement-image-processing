@@ -174,6 +174,24 @@ def fig_grid():
     return C.save_fig(fig, "unet_grid.png")
 
 
+def gain_summary() -> pd.DataFrame:
+    """Dice per model split by tumor polarity, usable / failed / empty masks (results/unet_gain_summary.csv)."""
+    df = pd.read_csv(C.RESULTS / "unet_test_per_slice.csv", dtype={"id": str})
+    stats = pd.read_csv(C.RESULTS / "dataset_stats_per_slice.csv", dtype={"id": str}).set_index("id")
+    rows = []
+    for kind in KINDS:
+        sub = df[df["method"] == kind].set_index("id")
+        bright = stats["tumor_brighter_than_ring"].reindex(sub.index).astype(bool)
+        rows.append({"method": kind, "dice_bright": float(sub.loc[bright, "dice"].mean()),
+                     "dice_dark": float(sub.loc[~bright, "dice"].mean()),
+                     "share_dice_ge_0.7": float((sub["dice"] >= 0.7).mean()),
+                     "share_dice_lt_0.1": float((sub["dice"] < 0.1).mean()),
+                     "share_empty_prediction": float((sub["pred_area"] == 0).mean())})
+    out = pd.DataFrame(rows)
+    out.to_csv(C.RESULTS / "unet_gain_summary.csv", index=False)
+    return out
+
+
 def fig_failures():
     import matplotlib.pyplot as plt
     cfg = pipeline.load_best_params(C.RESULTS)
@@ -196,6 +214,7 @@ def fig_failures():
 
 def make_figures():
     C.setup_style()
+    gain_summary()
     return [fig_curves(), fig_grid(), fig_failures()]
 
 

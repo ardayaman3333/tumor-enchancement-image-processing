@@ -58,7 +58,7 @@ Every presenter should rehearse their part aloud with a timer. The sentences mar
 
 > My module is contrast enhancement. I compared linear stretching, gamma correction, global histogram equalization, CLAHE, and the two hybrids CLAHE then HE and HE then CLAHE. The selection metric is the contrast-to-noise ratio between the tumor and the ring around it.
 >
-> The result surprised us. Only gamma correction with gamma 1.5 raises the CNR, from 1.45 to 1.60. CLAHE leaves it unchanged, and global HE and the hybrids lower it to about 1.3. The reason is visible in the numbers: HE then CLAHE raises the tumor contrast from 0.17 to 0.27, but it raises the texture in the ring by 63 percent. Contrast goes up, noise goes up more.
+> The result surprised us. Only gamma correction with gamma 1.5 raises the CNR, from 1.45 to 1.59. CLAHE leaves it unchanged, and global HE and the hybrids lower it to about 1.3. The reason is visible in the numbers: HE then CLAHE raises the tumor contrast from 0.17 to 0.27, but it raises the texture in the ring by 63 percent. Contrast goes up, noise goes up more.
 >
 > Global HE also changes the image most: its SSIM against the original is 0.43, because one mapping for the whole slice is dominated by the dark background.
 >

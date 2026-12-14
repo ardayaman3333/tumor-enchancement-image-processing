@@ -1,6 +1,6 @@
 # Video script (hard limit 10:00)
 
-Enhancement of Tumor Regions in Brain MRI. Four presenters, one video. All numbers are from `results/*.csv` (test split, 470 slices); the source file is given for every slide.
+Enhancement of Tumor Regions in Brain MRI. Four presenters, one video. All numbers are from `results/*.csv` (test split, 470 slices), except Module 1, which presents Emir's independent study (`contrib/m1_emir/`); the source file is given for every slide.
 
 Speaking rate: about 130 words per minute. The time budget below adds up to **566 seconds (9:26)**, under the 570-second target, which leaves about half a minute for transitions before the 10:00 limit. The word counts exclude the sentences marked *(optional)*.
 
@@ -8,7 +8,7 @@ Speaking rate: about 130 words per minute. The time budget below adds up to **56
 |---|---|---|---|---|
 | 1 | Problem and motivation | Arda Yaman | 45 | 90 |
 | 2 | Data | Arda Yaman | 52 | 111 |
-| 3 | Methods and results, Module 1 | Emir Mehmet Kavalcı | 88 | 194 |
+| 3 | Methods and results, Module 1 | Emir Mehmet Kavalcı | 88 | 175 |
 | 4 | Methods and results, Module 2 | Oğuz Ülgen | 88 | 195 |
 | 5 | Methods and results, Module 3 | Deniz Değirmenci | 88 | 180 |
 | 6 | Comparison: pipeline and the AI-based method | Arda Yaman | 73 | 157 |
@@ -16,7 +16,7 @@ Speaking rate: about 130 words per minute. The time budget below adds up to **56
 | 8 | Failure cases, limitations, changes from the plan | Arda Yaman | 40 | 84 |
 | 9 | Member contributions | Arda Yaman | 23 | 47 |
 | 10 | Conclusion | Arda Yaman | 27 | 55 |
-| | **Total** | | **566** | 1202 |
+| | **Total** | | **566** | 1183 |
 
 Every presenter should rehearse their part aloud with a timer. The sentences marked *(optional)* are not in the budget: read them only if the rehearsal shows spare time.
 
@@ -36,21 +36,21 @@ Every presenter should rehearse their part aloud with a timer. The sentences mar
 
 ## 3. Module 1, noise reduction (Emir, 88 s)
 
-**Show:** `results/m1_grid.png`, then `results/m1_bars.png`, then `results/m1_failures.png`.
+**Show:** `contrib/m1_emir/outputs/module1/figures/02_noise_examples.png`, then `03_metrics_vs_noise.png`, then `05_success_example.png`, then `07_failure_analysis.png` (same folder). Numbers are from Emir's study (`contrib/m1_emir/outputs/module1/*.csv`, 150 test slices of his own patient-wise split), not from `results/`.
 
-> My module is noise reduction. I compared five filters: Gaussian, median, bilateral, Perona-Malik anisotropic diffusion, which we implemented ourselves in NumPy, and non-local means. To measure denoising we need a clean reference, so I added Gaussian and Rician noise at three levels to the slices and computed PSNR and SSIM against the original. Each filter was tuned on validation slices with one setting for all noise levels.
+> My module is noise reduction. I compared five filters: Gaussian, median, bilateral, Perona-Malik anisotropic diffusion, which I implemented in NumPy, and non-local means. A real slice has no noise-free version, so I used the original as the reference, added Gaussian and Rician noise at three levels, and measured PSNR and SSIM, also inside the tumor region. I tuned on 30 slices and tested on 150 slices from other patients.
 >
-> On the test set the noisy input has 28.2 decibels. All five filters reach between 32.2 and 32.9. The bilateral filter is best, with 32.9 decibels and an SSIM of 0.73, and it needs only 1.6 milliseconds per slice. Non-local means takes 119 milliseconds and is last here, because one fixed strength cannot fit three noise levels: it is too strong at low noise.
+> Every filter helps clearly. For Rician noise at sigma 0.05 the noisy image has 25.2 decibels, and the filters reach 27.7 to 28.5. Inside the tumor region the SSIM rises from 0.64 to about 0.9. Non-local means has the highest PSNR in five of the six conditions, so I selected it. Its cost is speed: 0.57 seconds per slice, against 5 milliseconds for the bilateral filter.
 >
-> Rician noise is harder for every filter: at the highest level they reach about 24 decibels instead of 30, because Rician noise shifts the mean in dark regions and smoothing cannot remove a shift.
+> The gain is smallest on small, high-contrast tumors, mostly pituitary tumors, where the clean image is already easy.
 >
-> There is no slice where denoising hurts. The smallest gains are on slices with a large black background, where the noisy image is already closer to the clean one. *(optional)* The remaining error sits on thin bright structures such as the skull and vessels.
+> In the shared pipeline we use the bilateral filter: it is only 0.2 decibels below non-local means and about 100 times faster.
 
 **Questions the instructor might ask (Emir)**
 
-1. *Why is non-local means not the best, although it is the most advanced filter?* We tuned one setting per method for all noise levels. At σ = 5 NLM reaches 37.5 dB while the Gaussian filter reaches 39.9 dB; at σ = 10 NLM is among the best (36.05 dB against 35.58 for Gaussian). Its best strength `h` depends strongly on σ, so a compromise costs it most (`m1_test_metrics.csv`).
-2. *How does anisotropic diffusion preserve edges?* It is an iterative diffusion whose strength is multiplied by g = exp(−(gradient/κ)²). Where the gradient is large (an edge) g is close to 0 and almost nothing is smoothed. We implemented the 4-neighbour explicit scheme with γ ≤ 0.25 for stability.
-3. *Boundary sharpness falls after denoising. Is that bad?* Not by itself. The noisy image has 0.545 and the clean one 0.418, because noise adds gradient everywhere. The fair reference is the clean value: Gaussian, median and anisotropic stay at or above it, NLM is below it (0.394), which is over-smoothing.
+1. *Why non-local means and not the median filter, which has a higher SSIM under Gaussian noise?* MRI magnitude noise is Rician, not Gaussian. Under Rician noise at σ = 0.05, NLM has both the highest PSNR (28.52 dB) and the highest SSIM (0.687). Over all six conditions NLM has the highest PSNR in five; the median filter wins only at Rician σ = 0.1 (22.19 against 21.96 dB) (`table_all_conditions.csv`).
+2. *Why are your numbers different from notebook section 2 (32.9 dB)?* Different setup: my own split of 150 test slices, noise σ of 0.02, 0.05 and 0.1 instead of 5, 10 and 20 on the 0–255 scale, one tuned setting per noise level instead of one per method, and percentile normalisation. The conclusions agree: the five filters are close, bilateral and NLM are on top, NLM is much slower.
+3. *How does the filter know the noise level of a real slice?* `estimate_sigma` (Immerkær, 1996) convolves the image with a Laplacian-difference kernel that removes smooth structure and measures what remains. `denoise()` then uses the parameters tuned for the closest estimated noise level.
 
 ## 4. Module 2, contrast and histogram (Oğuz, 88 s)
 
@@ -120,7 +120,7 @@ Every presenter should rehearse their part aloud with a timer. The sentences mar
 
 | Name | Assigned task | Outputs |
 |---|---|---|
-| Emir Mehmet Kavalcı | Module 1: noise reduction | `src/m1_denoise.py`, notebook section 2, `results/m1_*` |
+| Emir Mehmet Kavalcı | Module 1: noise reduction | `contrib/m1_emir/` (code, notebook, outputs), `src/m1_denoise.py`, notebook section 2, `results/m1_*` |
 | Oğuz Ülgen | Module 2: contrast and histogram | `src/m2_contrast.py`, notebook section 3, `results/m2_*` |
 | Deniz Değirmenci | Module 3: morphology and thresholding | `src/m3_morph.py`, notebook section 4, `results/m3_*` |
 | Arda Yaman | Module 4: interface; shared split and metrics; pipeline; U-Net | `src/interface.py`, `src/data.py`, `src/metrics.py`, `src/pipeline.py`, `src/unet.py`, notebook sections 0, 1, 5 to 8, `results/pipeline_*`, `results/unet_*`, README |

@@ -56,7 +56,7 @@ pytest
 
 ## How to run
 
-1. Open `notebooks/main.ipynb` in Jupyter (or in Colab: set `REPO_URL` in the first cell to this repository's URL) and run all cells from top to bottom.
+1. Open `notebooks/main.ipynb` in Jupyter (or in Colab: the first cell clones this repository from `REPO_URL`) and run all cells from top to bottom.
 2. With the default `RERUN_EXPENSIVE = False` the notebook loads the tables in `results/` and redraws every figure from the data and the tuned parameters. This takes a few minutes.
 3. With `RERUN_EXPENSIVE = True` every grid search, every test evaluation and both U-Net trainings are repeated and all files in `results/` are regenerated. See the run times below.
 
@@ -135,10 +135,12 @@ Limitations: one public dataset of 2D T1-weighted contrast-enhanced slices, synt
 
 | Name | Module | Files | Notebook section | Outputs |
 |---|---|---|---|---|
-| Emir Mehmet Kavalcı | Module 1: noise reduction | `src/m1_denoise.py`, `scripts/run_m1.py`, `tests/test_m1.py` | 2 | `results/m1_*.csv`, `best_params_m1.json`, `m1_grid.png`, `m1_bars.png`, `m1_failures.png` |
+| Emir Mehmet Kavalcı | Module 1: noise reduction | `src/m1_denoise.py`, `scripts/run_m1.py`, `tests/test_m1.py`; independent study in `contrib/m1_emir/` | 2 | `results/m1_*.csv`, `best_params_m1.json`, `m1_grid.png`, `m1_bars.png`, `m1_failures.png`; `contrib/m1_emir/outputs/` |
 | Oğuz Ülgen | Module 2: contrast and histogram | `src/m2_contrast.py`, `scripts/run_m2.py`, `tests/test_m2.py` | 3 | `results/m2_*.csv`, `best_params_m2.json`, `m2_grid.png`, `m2_histograms.png`, `m2_bars.png`, `m2_failures.png` |
 | Deniz Değirmenci | Module 3: morphology and thresholding | `src/m3_morph.py`, `scripts/run_m3.py`, `tests/test_m3.py` | 4 | `results/m3_*.csv`, `best_params_m3.json`, `m3_grid.png`, `m3_bars.png`, `m3_failures.png` |
 | Arda Yaman | Module 4: interface; shared test set and metrics; pipeline and U-Net coordination | `src/interface.py`, `src/data.py`, `src/metrics.py`, `src/pipeline.py`, `src/unet.py`, `scripts/` (split, pipeline, U-Net, panel), matching tests | 0, 1, 5, 6, 7, 8 | `data/split.json`, `results/data_overview.png`, `pipeline_*.csv/png`, `unet_*.csv/png`, `panel_example_*.png`, README |
+
+`contrib/m1_emir/` holds Emir's independent Module 1 study (own code, README, notebook and outputs). It uses its own patient-wise split and selects by SSIM, so its numbers are reported there and not mixed into `results/`; notebook section 2 explains how it relates to the shared Module 1 results.
 
 ## Citation
 

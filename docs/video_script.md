@@ -6,7 +6,7 @@ Speaking rate: about 130 words per minute. The time budget below adds up to **56
 
 | # | Section (instructor's flow) | Presenter | Seconds | Words in the script |
 |---|---|---|---|---|
-| 1 | Problem and motivation | Arda Yaman | 45 | 90 |
+| 1 | Problem and motivation | Arda Yaman | 45 | 86 |
 | 2 | Data | Arda Yaman | 52 | 111 |
 | 3 | Methods and results, Module 1 | Emir Mehmet Kavalcı | 88 | 194 |
 | 4 | Methods and results, Module 2 | Oğuz Ülgen | 88 | 195 |
@@ -16,7 +16,7 @@ Speaking rate: about 130 words per minute. The time budget below adds up to **56
 | 8 | Failure cases, limitations, changes from the plan | Arda Yaman | 40 | 84 |
 | 9 | Member contributions | Arda Yaman | 23 | 47 |
 | 10 | Conclusion | Arda Yaman | 27 | 55 |
-| | **Total** | | **566** | 1202 |
+| | **Total** | | **566** | 1198 |
 
 Every presenter should rehearse their part aloud with a timer. The sentences marked *(optional)* are not in the budget: read them only if the rehearsal shows spare time.
 
@@ -26,7 +26,7 @@ Every presenter should rehearse their part aloud with a timer. The sentences mar
 
 **Show:** title slide, then `results/data_overview.png` (left column).
 
-> We are group [number]. Our topic is the enhancement of tumor regions in medical images. In contrast-enhanced brain MRI the tumor is often hard to separate from the tissue around it, because of noise, low contrast and weak boundaries. Our input is a single 2D MRI slice. Our output is a cleaner, higher-contrast slice, a candidate tumor mask, and an interactive panel to compare methods. We do not judge the result by eye: every method is measured against the expert tumor mask of the dataset, on the same test slices.
+> Our topic is the enhancement of tumor regions in medical images. In contrast-enhanced brain MRI the tumor is often hard to separate from the tissue around it, because of noise, low contrast and weak boundaries. Our input is a single 2D MRI slice. Our output is a cleaner, higher-contrast slice, a candidate tumor mask, and an interactive panel to compare methods. We do not judge the result by eye: every method is measured against the expert tumor mask of the dataset, on the same test slices.
 
 ## 2. Data (Arda, 52 s)
 
@@ -141,6 +141,5 @@ Every presenter should rehearse their part aloud with a timer. The sentences mar
 
 ## Numbers that are not in `results/` (fill in before recording)
 
-- **Group number** (section 1): not in the repository.
 - **Presentation and upload date**: the video must be uploaded by 16 December 2026.
 - Nothing else is missing: every result quoted above is in `results/*.csv`.

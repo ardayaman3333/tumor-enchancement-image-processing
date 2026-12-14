@@ -1,8 +1,8 @@
 # Video script (hard limit 10:00)
 
-Enhancement of Tumor Regions in Brain MRI. Four presenters, one video. All numbers are from `results/*.csv` (test split, 470 slices), except Module 1, which presents Emir's independent study (`contrib/m1_emir/`); the source file is given for every slide.
+Enhancement of Tumor Regions in Brain MRI. Five presenters, one video. All numbers are from `results/*.csv` (test split, 470 slices), except Module 1, which presents Emir's independent study (`contrib/m1_emir/`); the source file is given for every slide.
 
-Speaking rate: about 130 words per minute. The time budget below adds up to **566 seconds (9:26)**, under the 570-second target, which leaves about half a minute for transitions before the 10:00 limit. The word counts exclude the sentences marked *(optional)*.
+Speaking rate: about 130 words per minute. The time budget below adds up to **570 seconds (9:30)**, the 570-second target, which leaves half a minute for transitions before the 10:00 limit. The word counts exclude the sentences marked *(optional)*.
 
 | # | Section (instructor's flow) | Presenter | Seconds | Words in the script |
 |---|---|---|---|---|
@@ -13,10 +13,10 @@ Speaking rate: about 130 words per minute. The time budget below adds up to **56
 | 5 | Methods and results, Module 3 | Deniz Değirmenci | 88 | 180 |
 | 6 | Comparison: pipeline and the AI-based method | Arda Yaman | 73 | 157 |
 | 7 | Interface demo | Arda Yaman | 42 | 89 |
-| 8 | Failure cases, limitations, changes from the plan | Arda Yaman | 40 | 84 |
-| 9 | Member contributions | Arda Yaman | 23 | 47 |
+| 8 | Failure cases, limitations, changes from the plan | Emirhan Çolakoğlu | 40 | 84 |
+| 9 | Member contributions | Arda Yaman | 27 | 61 |
 | 10 | Conclusion | Arda Yaman | 27 | 55 |
-| | **Total** | | **566** | 1198 |
+| | **Total** | | **570** | 1212 |
 
 Every presenter should rehearse their part aloud with a timer. The sentences marked *(optional)* are not in the budget: read them only if the rehearsal shows spare time.
 
@@ -106,17 +106,23 @@ Every presenter should rehearse their part aloud with a timer. The sentences mar
 
 > This is Module 4, the comparison panel. I choose a test slice and a method for each module. The sliders come from the parameter grids in the code. On the left is the original, then the processed image, the difference, and both histograms. The cyan line is the ground truth, the orange line is the predicted mask. When I switch from gamma to CLAHE and raise the clip limit, the table updates at once: here the contrast rises and the CNR falls, which is exactly the Module 2 result.
 
-## 8. Failure cases, limitations, changes from the plan (Arda, 40 s)
+## 8. Failure cases, limitations, changes from the plan (Emirhan, 40 s)
 
 **Show:** `results/pipeline_failures.png`, then a text slide with the three changes.
 
 > Most failures have one cause: the methods assume a bright tumor, and half of the gliomas are dark. Our limits: one dataset, 2D slices, one MR sequence, synthetic noise, and no clinical validation. Compared with our interim plan there are two major changes. First, Dice is computed inside the ground-truth box, because a global threshold cannot show any difference between methods. Second, the AI-based method, left open in the plan, became a U-Net for segmentation. Fifteen slices were 256 by 256 and were resized.
 
+**Questions the instructor might ask (Emirhan)**
+
+1. *Why do the classical methods fail on dark gliomas?* Otsu, the adaptive threshold and gamma all assume that the tumor is brighter than its surroundings. Every meningioma and pituitary tumor is, but only half of the gliomas are. In Module 3 the box Dice is 0.63 for bright tumors and 0.13 for dark ones.
+2. *Is computing Dice inside the ground-truth box not cheating?* It would be if we called it detection. On the whole slice the threshold finds the skull (Dice 0.07), so no method could be compared. Inside the box the number measures how separable the tumor is, and we say that the box comes from the ground truth. The fair comparison with the U-Net uses the whole slice: 0.073 against 0.717.
+3. *What would you do next?* Replace the ground-truth box by the bounding box of the U-Net prediction, make the threshold work for dark tumors too, choose the denoising strength from the estimated noise of each slice, and test on a second dataset (notebook section 8, "What we would do next").
+
 ## 9. Member contributions (Arda, 23 s)
 
 **Show:** the contribution table (below).
 
-> Emir did Module 1, noise reduction. Oğuz did Module 2, contrast. Deniz did Module 3, morphology and thresholding. I did the interface, the shared test set and metrics, the pipeline and the U-Net. Each of us has a notebook section, a source file, tests and result files.
+> Emir did Module 1, noise reduction. Oğuz did Module 2, contrast. Deniz did Module 3, morphology and thresholding. I did the interface, the shared test set and metrics, the pipeline and the U-Net. Emirhan, who joined us later, presented the failure cases and limitations and edited the video. Each module has a notebook section, a source file, tests and result files.
 
 | Name | Assigned task | Outputs |
 |---|---|---|
@@ -124,6 +130,7 @@ Every presenter should rehearse their part aloud with a timer. The sentences mar
 | Oğuz Ülgen | Module 2: contrast and histogram | `src/m2_contrast.py`, notebook section 3, `results/m2_*` |
 | Deniz Değirmenci | Module 3: morphology and thresholding | `src/m3_morph.py`, notebook section 4, `results/m3_*` |
 | Arda Yaman | Module 4: interface; shared split and metrics; pipeline; U-Net | `src/interface.py`, `src/data.py`, `src/metrics.py`, `src/pipeline.py`, `src/unet.py`, notebook sections 0, 1, 5 to 8, `results/pipeline_*`, `results/unet_*`, README |
+| Emirhan Çolakoğlu | Failure cases, limitations and changes from the plan (presentation); video editing | Slides 17–18, final video |
 
 ## 10. Conclusion (Arda, 27 s)
 

@@ -118,7 +118,7 @@ Every presenter should rehearse their part aloud with a timer. The sentences mar
 2. *Is computing Dice inside the ground-truth box not cheating?* It would be if we called it detection. On the whole slice the threshold finds the skull (Dice 0.07), so no method could be compared. Inside the box the number measures how separable the tumor is, and we say that the box comes from the ground truth. The fair comparison with the U-Net uses the whole slice: 0.073 against 0.717.
 3. *What would you do next?* Replace the ground-truth box by the bounding box of the U-Net prediction, make the threshold work for dark tumors too, choose the denoising strength from the estimated noise of each slice, and test on a second dataset (notebook section 8, "What we would do next").
 
-## 9. Member contributions (Arda, 23 s)
+## 9. Member contributions (Arda, 27 s)
 
 **Show:** the contribution table (below).
 

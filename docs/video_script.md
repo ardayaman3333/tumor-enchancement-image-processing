@@ -8,7 +8,7 @@ Speaking rate: about 130 words per minute. The time budget below adds up to **56
 |---|---|---|---|---|
 | 1 | Problem and motivation | Arda Yaman | 45 | 90 |
 | 2 | Data | Arda Yaman | 52 | 111 |
-| 3 | Methods and results, Module 1 | Emir Mehmet Kavalcı | 88 | 175 |
+| 3 | Methods and results, Module 1 | Emir Mehmet Kavalcı | 88 | 194 |
 | 4 | Methods and results, Module 2 | Oğuz Ülgen | 88 | 195 |
 | 5 | Methods and results, Module 3 | Deniz Değirmenci | 88 | 180 |
 | 6 | Comparison: pipeline and the AI-based method | Arda Yaman | 73 | 157 |
@@ -16,7 +16,7 @@ Speaking rate: about 130 words per minute. The time budget below adds up to **56
 | 8 | Failure cases, limitations, changes from the plan | Arda Yaman | 40 | 84 |
 | 9 | Member contributions | Arda Yaman | 23 | 47 |
 | 10 | Conclusion | Arda Yaman | 27 | 55 |
-| | **Total** | | **566** | 1183 |
+| | **Total** | | **566** | 1202 |
 
 Every presenter should rehearse their part aloud with a timer. The sentences marked *(optional)* are not in the budget: read them only if the rehearsal shows spare time.
 
@@ -40,7 +40,7 @@ Every presenter should rehearse their part aloud with a timer. The sentences mar
 
 > My module is noise reduction. I compared five filters: Gaussian, median, bilateral, Perona-Malik anisotropic diffusion, which I implemented in NumPy, and non-local means. A real slice has no noise-free version, so I used the original as the reference, added Gaussian and Rician noise at three levels, and measured PSNR and SSIM, also inside the tumor region. I tuned on 30 slices and tested on 150 slices from other patients.
 >
-> Every filter helps clearly. For Rician noise at sigma 0.05 the noisy image has 25.2 decibels, and the filters reach 27.7 to 28.5. Inside the tumor region the SSIM rises from 0.64 to about 0.9. Non-local means has the highest PSNR in five of the six conditions, so I selected it. Its cost is speed: 0.57 seconds per slice, against 5 milliseconds for the bilateral filter.
+> Every filter helps clearly. For Rician noise at sigma 0.05 the noisy image has 25.2 decibels, and the filters reach 27.7 to 28.5. Inside the tumor region the SSIM rises from 0.64 to about 0.9. My selection rule, fixed before testing, was the best average SSIM rank under Rician noise, the realistic MRI noise. Non-local means wins, and it also has the highest PSNR in five of the six conditions. Its cost is speed: 0.57 seconds per slice, against 5 milliseconds for the bilateral filter.
 >
 > The gain is smallest on small, high-contrast tumors, mostly pituitary tumors, where the clean image is already easy.
 >
@@ -48,7 +48,7 @@ Every presenter should rehearse their part aloud with a timer. The sentences mar
 
 **Questions the instructor might ask (Emir)**
 
-1. *Why non-local means and not the median filter, which has a higher SSIM under Gaussian noise?* MRI magnitude noise is Rician, not Gaussian. Under Rician noise at σ = 0.05, NLM has both the highest PSNR (28.52 dB) and the highest SSIM (0.687). Over all six conditions NLM has the highest PSNR in five; the median filter wins only at Rician σ = 0.1 (22.19 against 21.96 dB) (`table_all_conditions.csv`).
+1. *Why non-local means and not the median filter, which has a higher SSIM under Gaussian noise?* MRI magnitude noise is Rician, not Gaussian, so the rule (fixed before looking at the test results) was the best mean SSIM rank over the three Rician levels. NLM ranks 2nd, 1st and 3rd (mean rank 2.0), ahead of Gaussian (2.3) and bilateral (2.7). At Rician σ = 0.05 it has both the highest PSNR (28.52 dB) and the highest SSIM (0.687). Over all six conditions NLM has the highest PSNR in five; the median filter wins only at Rician σ = 0.1 (22.19 against 21.96 dB) (`table_all_conditions.csv`).
 2. *Why are your numbers different from notebook section 2 (32.9 dB)?* Different setup: my own split of 150 test slices, noise σ of 0.02, 0.05 and 0.1 instead of 5, 10 and 20 on the 0–255 scale, one tuned setting per noise level instead of one per method, and percentile normalisation. The conclusions agree: the five filters are close, bilateral and NLM are on top, NLM is much slower.
 3. *How does the filter know the noise level of a real slice?* `estimate_sigma` (Immerkær, 1996) convolves the image with a Laplacian-difference kernel that removes smooth structure and measures what remains. `denoise()` then uses the parameters tuned for the closest estimated noise level.
 

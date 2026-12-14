@@ -1,0 +1,136 @@
+{
+  "selected_method": "NLM",
+  "best_params": {
+    "gaussian|0.02": {
+      "Bilateral": {
+        "sigma_color": 0.1,
+        "sigma_space": 1.5
+      },
+      "Gaussian": {
+        "sigma": 0.8
+      },
+      "Median": {
+        "size": 3
+      },
+      "NLM": {
+        "h_factor": 0.8
+      },
+      "Perona-Malik": {
+        "kappa": 0.05,
+        "n_iter": 10
+      }
+    },
+    "gaussian|0.05": {
+      "Bilateral": {
+        "sigma_color": 0.4,
+        "sigma_space": 1.5
+      },
+      "Gaussian": {
+        "sigma": 1.2
+      },
+      "Median": {
+        "size": 5
+      },
+      "NLM": {
+        "h_factor": 0.8
+      },
+      "Perona-Malik": {
+        "kappa": 0.1,
+        "n_iter": 10
+      }
+    },
+    "gaussian|0.1": {
+      "Bilateral": {
+        "sigma_color": 0.4,
+        "sigma_space": 3.0
+      },
+      "Gaussian": {
+        "sigma": 1.6
+      },
+      "Median": {
+        "size": 7
+      },
+      "NLM": {
+        "h_factor": 1.0
+      },
+      "Perona-Malik": {
+        "kappa": 0.2,
+        "n_iter": 10
+      }
+    },
+    "rician|0.02": {
+      "Bilateral": {
+        "sigma_color": 0.1,
+        "sigma_space": 1.5
+      },
+      "Gaussian": {
+        "sigma": 0.8
+      },
+      "Median": {
+        "size": 3
+      },
+      "NLM": {
+        "h_factor": 0.8
+      },
+      "Perona-Malik": {
+        "kappa": 0.05,
+        "n_iter": 10
+      }
+    },
+    "rician|0.05": {
+      "Bilateral": {
+        "sigma_color": 0.4,
+        "sigma_space": 1.5
+      },
+      "Gaussian": {
+        "sigma": 1.2
+      },
+      "Median": {
+        "size": 5
+      },
+      "NLM": {
+        "h_factor": 0.8
+      },
+      "Perona-Malik": {
+        "kappa": 0.1,
+        "n_iter": 10
+      }
+    },
+    "rician|0.1": {
+      "Bilateral": {
+        "sigma_color": 0.4,
+        "sigma_space": 3.0
+      },
+      "Gaussian": {
+        "sigma": 1.6
+      },
+      "Median": {
+        "size": 5
+      },
+      "NLM": {
+        "h_factor": 1.0
+      },
+      "Perona-Malik": {
+        "kappa": 0.2,
+        "n_iter": 10
+      }
+    }
+  },
+  "sigma_est": {
+    "gaussian|0.02": 0.018426477410430957,
+    "gaussian|0.05": 0.043398204144219174,
+    "gaussian|0.1": 0.083255186793003,
+    "rician|0.02": 0.018203771697142452,
+    "rician|0.05": 0.04291426065877257,
+    "rician|0.1": 0.08260530451778356
+  },
+  "noise_levels": [
+    0.02,
+    0.05,
+    0.1
+  ],
+  "ring": 10,
+  "seed": 42,
+  "test_slices": 150,
+  "tuning_slices": 30
+}

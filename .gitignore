@@ -8,3 +8,4 @@ results/*.pt
 results/*.npy
 *.pyc
 notebooks/_build/
+contrib/m1_emir/data

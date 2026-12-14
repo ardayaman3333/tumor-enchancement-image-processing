@@ -106,6 +106,8 @@ scripts/                  download, split, experiments (tuning, test evaluation,
 tests/                    pytest tests, one file per src module (synthetic arrays, no dataset needed)
 notebooks/main.ipynb      the single results notebook
 results/                  CSV tables, PNG figures, best_params_m1/m2/m3.json (U-Net weights are git-ignored)
+contrib/m1_emir/          Emir's independent Module 1 study (own code, notebook with outputs, tables and figures)
+docs/                     video script, final requirement check, presentation slides
 ```
 
 ## Results summary
@@ -140,7 +142,7 @@ Limitations: one public dataset of 2D T1-weighted contrast-enhanced slices, synt
 | Deniz Değirmenci | Module 3: morphology and thresholding | `src/m3_morph.py`, `scripts/run_m3.py`, `tests/test_m3.py` | 4 | `results/m3_*.csv`, `best_params_m3.json`, `m3_grid.png`, `m3_bars.png`, `m3_failures.png` |
 | Arda Yaman | Module 4: interface; shared test set and metrics; pipeline and U-Net coordination | `src/interface.py`, `src/data.py`, `src/metrics.py`, `src/pipeline.py`, `src/unet.py`, `scripts/` (split, pipeline, U-Net, panel), matching tests | 0, 1, 5, 6, 7, 8 | `data/split.json`, `results/data_overview.png`, `pipeline_*.csv/png`, `unet_*.csv/png`, `panel_example_*.png`, README |
 
-`contrib/m1_emir/` holds Emir's independent Module 1 study (own code, README, notebook and outputs). It uses its own patient-wise split and selects by SSIM, so its numbers are reported there and not mixed into `results/`; notebook section 2 explains how it relates to the shared Module 1 results.
+`contrib/m1_emir/` holds Emir's independent Module 1 study (own code, README, notebook and outputs). It uses its own patient-wise split and selects by SSIM, so its numbers are reported there and not mixed into `results/`; notebook section 2 explains how it relates to the shared Module 1 results. To re-run it, make the dataset visible as `contrib/m1_emir/data/` (for example a junction or symlink to `data/raw/`) and run `Module1_Noise_Reduction.ipynb` from that folder; with `RERUN = False` it reuses the saved CSV results.
 
 ## Citation
 

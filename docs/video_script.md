@@ -2,11 +2,11 @@
 
 Enhancement of Tumor Regions in Brain MRI. Five presenters, one video. All numbers are from `results/*.csv` (test split, 470 slices), except Module 1, which presents Emir's independent study (`contrib/m1_emir/`); the source file is given for every slide.
 
-Speaking rate: about 130 words per minute. The time budget below adds up to **570 seconds (9:30)**, the 570-second target, which leaves half a minute for transitions before the 10:00 limit. The word counts exclude the sentences marked *(optional)*.
+Speaking rate: about 130 words per minute. The time budget below adds up to **582 seconds (9:42)**, which leaves 18 seconds for transitions before the 10:00 limit. The word counts exclude the sentences marked *(optional)*.
 
 | # | Section (instructor's flow) | Presenter | Seconds | Words in the script |
 |---|---|---|---|---|
-| 1 | Problem and motivation | Arda Yaman | 45 | 86 |
+| 1 | Problem and motivation | Arda Yaman | 48 | 105 |
 | 2 | Data | Arda Yaman | 52 | 111 |
 | 3 | Methods and results, Module 1 | Emir Mehmet Kavalcı | 88 | 194 |
 | 4 | Methods and results, Module 2 | Oğuz Ülgen | 88 | 195 |
@@ -15,18 +15,18 @@ Speaking rate: about 130 words per minute. The time budget below adds up to **57
 | 7 | Interface demo | Arda Yaman | 42 | 89 |
 | 8 | Failure cases, limitations, changes from the plan | Emirhan Çolakoğlu | 40 | 84 |
 | 9 | Member contributions | Arda Yaman | 27 | 61 |
-| 10 | Conclusion | Arda Yaman | 27 | 55 |
-| | **Total** | | **570** | 1212 |
+| 10 | Conclusion | Arda Yaman | 36 | 79 |
+| | **Total** | | **582** | 1255 |
 
 Every presenter should rehearse their part aloud with a timer. The sentences marked *(optional)* are not in the budget: read them only if the rehearsal shows spare time.
 
 ---
 
-## 1. Problem and motivation (Arda, 45 s)
+## 1. Problem and motivation (Arda, 48 s)
 
-**Show:** slide 1 (title) for the first sentence; slide 2 from "In contrast-enhanced brain MRI...".
+**Show:** slide 1 (title) for the greeting and names; slide 2 from "Picture a brain scan...".
 
-> Our topic is the enhancement of tumor regions in medical images. In contrast-enhanced brain MRI the tumor is often hard to separate from the tissue around it, because of noise, low contrast and weak boundaries. Our input is a single 2D MRI slice. Our output is a cleaner, higher-contrast slice, a candidate tumor mask, and an interactive panel to compare methods. We do not judge the result by eye: every method is measured against the expert tumor mask of the dataset, on the same test slices.
+> Hello everyone, and thank you for watching. We are Arda, Emir, Oğuz, Deniz and Emirhan. Picture a brain scan where the tumor almost disappears into the tissue around it, because of noise, low contrast and weak boundaries. That is the problem we worked on: can classical image processing make the tumor stand out, and can we prove it with numbers? Our input is a single MRI slice. Our output is a cleaner, higher-contrast slice, a candidate tumor mask, and an interactive panel to compare methods. And we never judge by eye: every method is measured against the expert's tumor mask, on the same test slices.
 
 ## 2. Data (Arda, 52 s)
 
@@ -132,11 +132,11 @@ Every presenter should rehearse their part aloud with a timer. The sentences mar
 | Arda Yaman | Module 4: interface; shared split and metrics; pipeline; U-Net | `src/interface.py`, `src/data.py`, `src/metrics.py`, `src/pipeline.py`, `src/unet.py`, notebook sections 0, 1, 5 to 8, `results/pipeline_*`, `results/unet_*`, README |
 | Emirhan Çolakoğlu | Failure cases, limitations and changes from the plan (presentation); video editing | Slides 17–18, final video |
 
-## 10. Conclusion (Arda, 27 s)
+## 10. Conclusion (Arda, 36 s)
 
 **Show:** slide 20.
 
-> To conclude: denoising is cheap and always helps. Contrast methods raise contrast, but only gamma raises the contrast-to-noise ratio. Morphology sharpens edges but does not help a threshold. Classical methods give a faster and explainable enhanced image; the U-Net is far better at finding the tumor. The best use is to combine them. Thank you.
+> So, what did we learn? Denoising is cheap and always helps. Contrast methods raise contrast, but only gamma raises the contrast-to-noise ratio. Morphology sharpens edges, but it does not help a threshold. The U-Net is far better at finding the tumor, while the classical steps are faster and easy to explain, so the best answer is to use both. Our biggest lesson: a method that looks better is not always better once you measure it. Thank you for listening!
 
 **Questions the instructor might ask (Arda)**
 

@@ -24,19 +24,19 @@ Every presenter should rehearse their part aloud with a timer. The sentences mar
 
 ## 1. Problem and motivation (Arda, 45 s)
 
-**Show:** title slide, then `results/data_overview.png` (left column).
+**Show:** slide 1 (title) for the first sentence; slide 2 from "In contrast-enhanced brain MRI...".
 
 > Our topic is the enhancement of tumor regions in medical images. In contrast-enhanced brain MRI the tumor is often hard to separate from the tissue around it, because of noise, low contrast and weak boundaries. Our input is a single 2D MRI slice. Our output is a cleaner, higher-contrast slice, a candidate tumor mask, and an interactive panel to compare methods. We do not judge the result by eye: every method is measured against the expert tumor mask of the dataset, on the same test slices.
 
 ## 2. Data (Arda, 52 s)
 
-**Show:** `results/data_overview.png`, the split table (`results/split_summary.csv`).
+**Show:** slide 3 for the whole section.
 
 > We use the Figshare brain tumor dataset by Jun Cheng, licensed CC BY 4.0. It has 3064 T1-weighted contrast-enhanced slices from 233 patients, with meningioma, glioma and pituitary tumors, and a hand-drawn mask for every slice. We split by patient, so no patient is in two sets: 2145 slices for training, 449 for validation and 470 for testing. Parameters are tuned on validation only. All results you will see are from the test set. Our tumor metrics compare the tumor with a ten-pixel ring around it, shown here in orange. One fact matters later: every meningioma and pituitary tumor is brighter than its ring, but only half of the gliomas are.
 
 ## 3. Module 1, noise reduction (Emir, 88 s)
 
-**Show:** `contrib/m1_emir/outputs/module1/figures/02_noise_examples.png`, then `03_metrics_vs_noise.png`, then `05_success_example.png`, then `07_failure_analysis.png` (same folder). Numbers are from Emir's study (`contrib/m1_emir/outputs/module1/*.csv`, 150 test slices of his own patient-wise split), not from `results/`.
+**Show:** slide 4; slide 5 from "Every filter helps clearly."; slide 6 from "The gain is smallest...". Numbers are from Emir's study (`contrib/m1_emir/outputs/module1/*.csv`, 150 test slices of his own patient-wise split), not from `results/`.
 
 > My module is noise reduction. I compared five filters: Gaussian, median, bilateral, Perona-Malik anisotropic diffusion, which I implemented in NumPy, and non-local means. A real slice has no noise-free version, so I used the original as the reference, added Gaussian and Rician noise at three levels, and measured PSNR and SSIM, also inside the tumor region. I tuned on 30 slices and tested on 150 slices from other patients.
 >
@@ -54,7 +54,7 @@ Every presenter should rehearse their part aloud with a timer. The sentences mar
 
 ## 4. Module 2, contrast and histogram (Oğuz, 88 s)
 
-**Show:** `results/m2_grid.png`, then `results/m2_histograms.png`, then `results/m2_bars.png`, then `results/m2_failures.png`.
+**Show:** slide 7; slide 8 from "The result surprised us."; slide 9 from "The effect depends on the tumor."
 
 > My module is contrast enhancement. I compared linear stretching, gamma correction, global histogram equalization, CLAHE, and the two hybrids CLAHE then HE and HE then CLAHE. The selection metric is the contrast-to-noise ratio between the tumor and the ring around it.
 >
@@ -74,7 +74,7 @@ Every presenter should rehearse their part aloud with a timer. The sentences mar
 
 ## 5. Module 3, morphology and thresholding (Deniz, 88 s)
 
-**Show:** `results/m3_grid.png`, then `results/m3_bars.png`, then `results/m3_failures.png`.
+**Show:** slide 10; slide 11 from "The honest result is negative."; slide 12 from "The main factor is polarity."
 
 > My module is morphological enhancement and thresholding. The top-hat transform keeps structures smaller than a disk: we add the bright ones and subtract the dark ones. The morphological gradient, dilation minus erosion, highlights edges. After enhancement I apply Otsu thresholding and clean the mask.
 >
@@ -92,7 +92,7 @@ Every presenter should rehearse their part aloud with a timer. The sentences mar
 
 ## 6. Comparison: pipeline and the AI-based method (Arda, 73 s)
 
-**Show:** `results/pipeline_ablation.png`, then `results/unet_grid.png`, then the comparison table (`results/unet_vs_classical.csv`).
+**Show:** slide 13; slide 14 from "As an AI-based comparison..."; slide 15 from "Without any box...".
 
 > We chained the best method of each module: bilateral filter, gamma, gradient. Denoising alone raises the box Dice slightly, from 0.51 to 0.53. Adding gamma gives the best CNR, 1.68, but the Dice falls to 0.50, and with the gradient to 0.47. So the stages tuned separately do not add up.
 >
@@ -102,13 +102,13 @@ Every presenter should rehearse their part aloud with a timer. The sentences mar
 
 ## 7. Interface demo (Arda, 42 s)
 
-**Show:** screen recording of the panel in `notebooks/main.ipynb` (section 7): pick a slice, switch Module 2 from gamma to CLAHE, move the clip limit slider, toggle the contours, press save.
+**Show:** slide 16, or instead a screen recording of the live panel in `notebooks/main.ipynb` (section 7): pick a slice, switch Module 2 from gamma to CLAHE, move the clip limit slider, toggle the contours, press save.
 
 > This is Module 4, the comparison panel. I choose a test slice and a method for each module. The sliders come from the parameter grids in the code. On the left is the original, then the processed image, the difference, and both histograms. The cyan line is the ground truth, the orange line is the predicted mask. When I switch from gamma to CLAHE and raise the clip limit, the table updates at once: here the contrast rises and the CNR falls, which is exactly the Module 2 result.
 
 ## 8. Failure cases, limitations, changes from the plan (Emirhan, 40 s)
 
-**Show:** `results/pipeline_failures.png`, then a text slide with the three changes.
+**Show:** slide 17; slide 18 from "Compared with our interim plan...".
 
 > Most failures have one cause: the methods assume a bright tumor, and half of the gliomas are dark. Our limits: one dataset, 2D slices, one MR sequence, synthetic noise, and no clinical validation. Compared with our interim plan there are two major changes. First, Dice is computed inside the ground-truth box, because a global threshold cannot show any difference between methods. Second, the AI-based method, left open in the plan, became a U-Net for segmentation. Fifteen slices were 256 by 256 and were resized.
 
@@ -120,7 +120,7 @@ Every presenter should rehearse their part aloud with a timer. The sentences mar
 
 ## 9. Member contributions (Arda, 27 s)
 
-**Show:** the contribution table (below).
+**Show:** slide 19 (the contribution table below).
 
 > Emir did Module 1, noise reduction. Oğuz did Module 2, contrast. Deniz did Module 3, morphology and thresholding. I did the interface, the shared test set and metrics, the pipeline and the U-Net. Emirhan, who joined us later, presented the failure cases and limitations and edited the video. Each module has a notebook section, a source file, tests and result files.
 
@@ -134,7 +134,7 @@ Every presenter should rehearse their part aloud with a timer. The sentences mar
 
 ## 10. Conclusion (Arda, 27 s)
 
-**Show:** the conclusions table from notebook section 8 (`results/conclusions_table.csv`).
+**Show:** slide 20.
 
 > To conclude: denoising is cheap and always helps. Contrast methods raise contrast, but only gamma raises the contrast-to-noise ratio. Morphology sharpens edges but does not help a threshold. Classical methods give a faster and explainable enhanced image; the U-Net is far better at finding the tumor. The best use is to combine them. Thank you.
 

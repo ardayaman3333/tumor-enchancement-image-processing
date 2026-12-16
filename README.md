@@ -16,6 +16,13 @@ We make tumor regions in T1-weighted contrast-enhanced brain MRI slices more vis
 
 All methods are compared on the same patient-wise test split (470 slices from 35 patients). Parameters are tuned on the val split only. Everything is shown in one notebook: [`notebooks/main.ipynb`](notebooks/main.ipynb). The technical specification the code follows is [`SPEC.md`](SPEC.md).
 
+## Running from the submitted files
+
+The course submission contains `main.ipynb`, this README and the video. The notebook is saved with all outputs, so every table and figure can be read without running it. To run it, the notebook also needs the code (`src/`, `scripts/`) and the result tables (`results/`), which are in the repository https://github.com/ardayaman3333/tumor-enchancement-image-processing. You do not have to download them by hand:
+
+- **Colab (easiest):** upload `main.ipynb` to Google Colab and choose *Runtime → Run all*. The first code cell clones the repository and installs the requirements, and the notebook downloads the dataset (about 880 MB) itself.
+- **Local Jupyter:** clone the repository, follow [Setup](#setup) below and open `notebooks/main.ipynb`.
+
 ## Data source and license
 
 **Figshare Brain Tumor Dataset** by Jun Cheng: 3064 T1-weighted contrast-enhanced slices from 233 patients (708 meningioma, 1426 glioma, 930 pituitary tumor) with a manually traced tumor mask for every slice.
